@@ -1,13 +1,11 @@
 import { readFileSync } from "node:fs";
 import {
-  listConfiguredAccountIds as listConfiguredAccountIdsFromSection,
-  resolveAccountWithDefaultFallback,
-} from "openclaw/plugin-sdk";
-import {
   DEFAULT_ACCOUNT_ID,
+  listConfiguredAccountIds as listConfiguredAccountIdsFromSection,
   normalizeAccountId,
   normalizeOptionalAccountId,
-} from "openclaw/plugin-sdk/account-id";
+  resolveAccountWithDefaultFallback,
+} from "openclaw/plugin-sdk";
 import { normalizeResolvedSecretInputString } from "./secret-input.js";
 import type { CoreConfig, NextcloudTalkAccountConfig } from "./types.js";
 

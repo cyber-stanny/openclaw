@@ -1,5 +1,4 @@
-import { fetchWithSsrFGuard } from "openclaw/plugin-sdk";
-import { DEFAULT_ACCOUNT_ID, normalizeAccountId } from "openclaw/plugin-sdk/account-id";
+import { DEFAULT_ACCOUNT_ID, fetchWithSsrFGuard, normalizeAccountId } from "openclaw/plugin-sdk";
 import { getMatrixRuntime } from "../../runtime.js";
 import {
   normalizeResolvedSecretInputString,
