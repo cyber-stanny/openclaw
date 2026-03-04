@@ -1,5 +1,6 @@
 import crypto from "node:crypto";
 import { AGENT_LANE_SUBAGENT } from "../../../agents/lanes.js";
+import { queueEmbeddedPiMessage } from "../../../agents/pi-embedded.js";
 import { abortEmbeddedPiRun } from "../../../agents/pi-embedded.js";
 import {
   clearSubagentRunSteerRestart,
@@ -16,6 +17,7 @@ import { formatRunLabel } from "../subagents-utils.js";
 import {
   type SubagentsCommandContext,
   COMMAND,
+  COMMAND_STEER,
   STEER_ABORT_SETTLE_TIMEOUT_MS,
   extractAssistantText,
   loadSubagentSessionEntry,
@@ -30,6 +32,34 @@ export async function handleSubagentsSendAction(
 ): Promise<CommandHandlerResult> {
   const { params, handledPrefix, runs, restTokens } = ctx;
   const target = restTokens[0];
+
+  // Check if this is /steer without a sub-agent ID (acts as /queue steer shorthand)
+  if (steerRequested && handledPrefix === COMMAND_STEER) {
+    // Check if target looks like a sub-agent ID (number or #N format)
+    const isSubagentId = /^(\d+|#\d+)$/.test(target || "");
+
+    if (!isSubagentId) {
+      // Treat the entire message as a queue steer to the main session
+      const fullMessage = restTokens.join(" ").trim();
+      if (!fullMessage) {
+        return stopWithText(`Usage: ${handledPrefix} <message> or ${handledPrefix} <id|#> <message>`);
+      }
+
+      // Try to queue message to main session's embedded run
+      const mainSessionId = params.sessionEntry?.sessionId;
+      if (mainSessionId) {
+        const queued = queueEmbeddedPiMessage(mainSessionId, fullMessage);
+        if (queued) {
+          return stopWithText(`✅ Steered to main session.`);
+        }
+      }
+
+      // Fall back to showing usage if queueing failed
+      return stopWithText(`Usage: ${handledPrefix} <message> or ${handledPrefix} <id|#> <message>`);
+    }
+  }
+
+  // Original behavior: require target and message for sub-agent steering/sending
   const message = restTokens.slice(1).join(" ").trim();
   if (!target || !message) {
     return stopWithText(
